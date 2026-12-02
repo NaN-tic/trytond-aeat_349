@@ -2,7 +2,6 @@ import datetime
 import unittest
 from decimal import Decimal
 
-from dateutil.relativedelta import relativedelta
 from proteus import Model, Wizard
 from trytond.modules.account.tests.tools import create_fiscalyear, create_tax_code
 from trytond.modules.account_es.tests.tools import create_chart, create_tax, get_accounts
@@ -28,9 +27,9 @@ class Test(unittest.TestCase):
                 'account_code_digits'])
         config.skip_warning = True
 
-        previous_date = datetime.date.today() + relativedelta(day=15)
-        current_date = previous_date + relativedelta(months=1)
-        year = previous_date.year
+        year = datetime.date.today().year
+        previous_date = datetime.date(year, 1, 15)
+        current_date = datetime.date(year, 2, 15)
 
         eur = get_currency('EUR')
         _ = create_company(currency=eur)
