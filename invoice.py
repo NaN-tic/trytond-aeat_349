@@ -2,6 +2,10 @@
 # this repository contains the full copyright notices and license terms.
 from decimal import Decimal
 from collections import OrderedDict
+
+from stdnum.eu import vat as eu_vat
+from zeep.exceptions import Error as SOAPError
+
 from trytond.model import ModelSQL, ModelView, Workflow, fields, Unique
 from trytond.wizard import Wizard, StateView, StateTransition, Button
 from trytond.pool import Pool, PoolMeta
@@ -11,7 +15,10 @@ from sql.operators import In, Concat
 from sql import Literal
 from trytond.i18n import gettext
 from trytond.exceptions import UserError
-from .aeat import OPERATION_KEY, AMMENDMENT_KEY
+from trytond.modules.account_invoice.exceptions import InvoiceValidationError
+from trytond.modules.party.exceptions import VIESUnavailable
+
+from .aeat import AMMENDMENT_KEY, OPERATION_KEY, VIES_KEYS, operator_vat_number
 
 OP_KEY = list(dict(OPERATION_KEY).keys())
 AM_KEY = list(dict(AMMENDMENT_KEY).keys())
@@ -394,6 +401,53 @@ class InvoiceLine(metaclass=PoolMeta):
 
 class Invoice(metaclass=PoolMeta):
     __name__ = 'account.invoice'
+
+    def get_aeat349_party_vat(self, operation_key, report=None):
+        if operation_key in VIES_KEYS:
+            invoice_identifier = self.party_tax_identifier
+            number = (invoice_identifier.code if invoice_identifier
+                and invoice_identifier.type == 'eu_vat' else None)
+            return operator_vat_number(number, operation_key, self, report)
+        elif operation_key in {'A-E', 'A-S'}:
+            invoice_identifier = self.party_tax_identifier
+            if invoice_identifier:
+                return invoice_identifier.code_compact
+
+        party_identifier = self.party.tax_identifier
+        return party_identifier.code if party_identifier else ''
+
+    def _check_aeat349_vies(self, number):
+        try:
+            valid = eu_vat.check_vies(number)['valid']
+        except (SOAPError, OSError) as exc:
+            if 'INVALID_INPUT' not in exc.args:
+                raise VIESUnavailable(
+                    gettext('party.msg_vies_unavailable'), str(exc)) from exc
+            valid = False
+        if not valid:
+            raise InvoiceValidationError(gettext('aeat_349.msg_invalid_vies',
+                    number=number, invoice=self.rec_name))
+
+    @classmethod
+    def set_number(cls, invoices):
+        to_check = {}
+        for invoice in invoices:
+            if invoice.state not in {'draft', 'validated'}:
+                continue
+            keys = VIES_KEYS.intersection(
+                line.aeat349_operation_key.operation_key
+                for line in invoice.line_lines if line.aeat349_operation_key)
+            if not keys:
+                continue
+            # Use the same default as account_invoice for generated invoices.
+            if not invoice.party_tax_identifier:
+                invoice.party_tax_identifier = invoice.party.tax_identifier
+            for key in sorted(keys):
+                number = invoice.get_aeat349_party_vat(key)
+                to_check.setdefault(number, invoice)
+        for number, invoice in to_check.items():
+            invoice._check_aeat349_vies(number)
+        super().set_number(invoices)
 
     def _credit(self, **values):
         if not Transaction().context.get('aeat349_group_lines'):
