@@ -12,7 +12,7 @@ from trytond.modules.account_invoice.tests.tools import (
 from trytond.modules.company.tests.tools import create_company, get_company
 from trytond.modules.currency.tests.tools import get_currency
 from trytond.tests.test_tryton import drop_db
-from trytond.tests.tools import activate_modules
+from trytond.modules.aeat_349.tests.tools import activate_aeat349_modules
 
 
 class Test(unittest.TestCase):
@@ -31,7 +31,7 @@ class Test(unittest.TestCase):
         today = datetime.date.today()
 
         # Install aeat_349 module
-        config = activate_modules(['aeat_349', 'account_es',
+        config = activate_aeat349_modules(['aeat_349', 'account_es',
             'account_stock_eu_es', 'account_code_digits'])
 
         # Create countries
@@ -83,15 +83,15 @@ class Test(unittest.TestCase):
 
         # Create AEAT 349
         A349Type = Model.get('aeat.349.type')
-        operation_key_e, = A349Type.find([('operation_key', '=', 'E')])
+        operation_key_t, = A349Type.find([('operation_key', '=', 'T')])
         operation_key_a, = A349Type.find([('operation_key', '=', 'A')])
 
         # Create tax
         Tax = Model.get('account.tax')
         tax = create_tax(Decimal('.10'))
-        tax.aeat349_operation_keys.append(operation_key_e)
+        tax.aeat349_operation_keys.append(operation_key_t)
         tax.aeat349_operation_keys.append(operation_key_a)
-        tax.aeat349_default_out_operation_key = operation_key_e
+        tax.aeat349_default_out_operation_key = operation_key_t
         tax.aeat349_default_in_operation_key = operation_key_a
         tax.save()
         invoice_base_code = create_tax_code(tax, 'base', 'invoice')
@@ -242,7 +242,7 @@ class Test(unittest.TestCase):
         # Set default AEAT 349 shipment values
         Configuration = Model.get('stock.configuration')
         configuration = Configuration(1)
-        configuration.aeat349_default_out_operation_key = operation_key_e
+        configuration.aeat349_default_out_operation_key = operation_key_t
         configuration.aeat349_default_in_operation_key = operation_key_a
         configuration.save()
 

@@ -9,7 +9,7 @@ from trytond.modules.account_invoice.tests.tools import create_payment_term, set
 from trytond.modules.company.tests.tools import create_company, get_company
 from trytond.modules.currency.tests.tools import get_currency
 from trytond.tests.test_tryton import drop_db
-from trytond.tests.tools import activate_modules
+from trytond.modules.aeat_349.tests.tools import activate_aeat349_modules
 
 
 class Test(unittest.TestCase):
@@ -23,7 +23,7 @@ class Test(unittest.TestCase):
         super().tearDown()
 
     def test(self):
-        config = activate_modules([
+        config = activate_aeat349_modules([
                 'aeat_349', 'account_es', 'account_code_digits',
                 'sale', 'purchase'])
         config.skip_warning = True
@@ -47,16 +47,16 @@ class Test(unittest.TestCase):
         expense = accounts['expense']
 
         A349Type = Model.get('aeat.349.type')
-        operation_key_e, = A349Type.find([('operation_key', '=', 'E')])
-        ammendment_key_e, = A349Type.find([('operation_key', '=', 'A-E')])
-        operation_key_a, = A349Type.find([('operation_key', '=', 'A')])
-        ammendment_key_a, = A349Type.find([('operation_key', '=', 'A-A')])
+        operation_key_t, = A349Type.find([('operation_key', '=', 'T')])
+        ammendment_key_t, = A349Type.find([('operation_key', '=', 'A-T')])
+        operation_key_i, = A349Type.find([('operation_key', '=', 'I')])
+        ammendment_key_i, = A349Type.find([('operation_key', '=', 'A-I')])
 
         sale_tax = create_tax(Decimal('.10'))
-        sale_tax.aeat349_operation_keys.append(operation_key_e)
-        sale_tax.aeat349_operation_keys.append(ammendment_key_e)
-        sale_tax.aeat349_default_out_operation_key = operation_key_e
-        sale_tax.aeat349_default_out_ammendment_key = ammendment_key_e
+        sale_tax.aeat349_operation_keys.append(operation_key_t)
+        sale_tax.aeat349_operation_keys.append(ammendment_key_t)
+        sale_tax.aeat349_default_out_operation_key = operation_key_t
+        sale_tax.aeat349_default_out_ammendment_key = ammendment_key_t
         sale_tax.save()
         create_tax_code(sale_tax, 'base', 'invoice').save()
         create_tax_code(sale_tax, 'tax', 'invoice').save()
@@ -64,10 +64,10 @@ class Test(unittest.TestCase):
         create_tax_code(sale_tax, 'tax', 'credit').save()
 
         purchase_tax = create_tax(Decimal('.10'))
-        purchase_tax.aeat349_operation_keys.append(operation_key_a)
-        purchase_tax.aeat349_operation_keys.append(ammendment_key_a)
-        purchase_tax.aeat349_default_in_operation_key = operation_key_a
-        purchase_tax.aeat349_default_in_ammendment_key = ammendment_key_a
+        purchase_tax.aeat349_operation_keys.append(operation_key_i)
+        purchase_tax.aeat349_operation_keys.append(ammendment_key_i)
+        purchase_tax.aeat349_default_in_operation_key = operation_key_i
+        purchase_tax.aeat349_default_in_ammendment_key = ammendment_key_i
         purchase_tax.save()
         create_tax_code(purchase_tax, 'base', 'invoice').save()
         create_tax_code(purchase_tax, 'tax', 'invoice').save()
@@ -76,10 +76,10 @@ class Test(unittest.TestCase):
 
         Party = Model.get('party.party')
         customer = Party(name='Customer')
-        customer.identifiers.new(type='eu_vat', code='ES00000000T')
+        customer.identifiers.new(type='eu_vat', code='BE0897290877')
         customer.save()
         supplier = Party(name='Supplier')
-        supplier.identifiers.new(type='eu_vat', code='ES00000001R')
+        supplier.identifiers.new(type='eu_vat', code='LU20260743')
         supplier.save()
 
         ProductCategory = Model.get('product.category')

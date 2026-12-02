@@ -10,7 +10,7 @@ from trytond.modules.account_invoice.tests.tools import create_payment_term, set
 from trytond.modules.company.tests.tools import create_company, get_company
 from trytond.modules.currency.tests.tools import get_currency
 from trytond.tests.test_tryton import drop_db
-from trytond.tests.tools import activate_modules
+from trytond.modules.aeat_349.tests.tools import activate_aeat349_modules
 
 
 class Test(unittest.TestCase):
@@ -24,7 +24,7 @@ class Test(unittest.TestCase):
         super().tearDown()
 
     def test(self):
-        config = activate_modules(['aeat_349', 'account_es',
+        config = activate_aeat349_modules(['aeat_349', 'account_es',
                 'account_code_digits'])
         config.skip_warning = True
 
@@ -46,14 +46,14 @@ class Test(unittest.TestCase):
         revenue = accounts['revenue']
 
         A349Type = Model.get('aeat.349.type')
-        operation_key_e, = A349Type.find([('operation_key', '=', 'E')])
-        ammendment_key_e, = A349Type.find([('operation_key', '=', 'A-E')])
+        operation_key_t, = A349Type.find([('operation_key', '=', 'T')])
+        ammendment_key_t, = A349Type.find([('operation_key', '=', 'A-T')])
 
         tax = create_tax(Decimal('.10'))
-        tax.aeat349_operation_keys.append(operation_key_e)
-        tax.aeat349_operation_keys.append(ammendment_key_e)
-        tax.aeat349_default_out_operation_key = operation_key_e
-        tax.aeat349_default_out_ammendment_key = ammendment_key_e
+        tax.aeat349_operation_keys.append(operation_key_t)
+        tax.aeat349_operation_keys.append(ammendment_key_t)
+        tax.aeat349_default_out_operation_key = operation_key_t
+        tax.aeat349_default_out_ammendment_key = ammendment_key_t
         tax.save()
         create_tax_code(tax, 'base', 'invoice').save()
         create_tax_code(tax, 'tax', 'invoice').save()
@@ -62,7 +62,7 @@ class Test(unittest.TestCase):
 
         Party = Model.get('party.party')
         party = Party(name='Party')
-        party.identifiers.new(type='eu_vat', code='ES00000000T')
+        party.identifiers.new(type='eu_vat', code='BE0897290877')
         party.save()
 
         ProductCategory = Model.get('product.category')
