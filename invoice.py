@@ -429,7 +429,7 @@ class Invoice(metaclass=PoolMeta):
                     number=number, invoice=self.rec_name))
 
     @classmethod
-    def set_number(cls, invoices):
+    def _check_aeat349_tax_identifiers(cls, invoices):
         to_check = {}
         for invoice in invoices:
             if invoice.state not in {'draft', 'validated'}:
@@ -447,6 +447,19 @@ class Invoice(metaclass=PoolMeta):
                 to_check.setdefault(number, invoice)
         for number, invoice in to_check.items():
             invoice._check_aeat349_vies(number)
+
+    @classmethod
+    @ModelView.button
+    @Workflow.transition('validated')
+    def validate_invoice(cls, invoices):
+        # Supplier invoices already go through set_number during validation.
+        cls._check_aeat349_tax_identifiers(
+            invoice for invoice in invoices if invoice.type == 'out')
+        super().validate_invoice(invoices)
+
+    @classmethod
+    def set_number(cls, invoices):
+        cls._check_aeat349_tax_identifiers(invoices)
         super().set_number(invoices)
 
     def _credit(self, **values):
