@@ -1,7 +1,9 @@
 import datetime
 import unittest
 from decimal import Decimal
+from unittest.mock import patch
 
+from stdnum import get_cc_module
 from proteus import Model
 from trytond.modules.account_es.tests.tools import (create_chart, create_tax,
     get_accounts)
@@ -18,10 +20,19 @@ from trytond.modules.aeat_349.tests.tools import activate_aeat349_modules
 class Test(unittest.TestCase):
 
     def setUp(self):
+        self.vies_patcher = patch.object(
+            get_cc_module('eu', 'vat'), 'check_vies',
+            return_value={
+                'valid': True,
+                'name': 'Test Party',
+                'address': 'Test Address',
+                })
+        self.vies_patcher.start()
         drop_db()
         super().setUp()
 
     def tearDown(self):
+        self.vies_patcher.stop()
         drop_db()
         super().tearDown()
 
@@ -113,11 +124,11 @@ class Test(unittest.TestCase):
         address, = supplier_fr.addresses
         address.country = france
         identifier = supplier_fr.identifiers.new(type='eu_vat')
-        identifier.code = "FR40303265045"
+        identifier.code = "BE0897290877"
         supplier_fr.save()
         customer_fr = Party(name="Customer FR")
         identifier = customer_fr.identifiers.new(type='eu_vat')
-        identifier.code = "FR40303265045"
+        identifier.code = "BE0897290877"
         address_fr, = customer_fr.addresses
         address_fr.country = france
         customer_fr.save()
