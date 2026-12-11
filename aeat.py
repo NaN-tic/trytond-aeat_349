@@ -7,6 +7,9 @@ import sys
 
 from retrofix import aeat349
 from retrofix.record import Record, write as retrofix_write
+from stdnum.eu import vat as eu_vat
+from stdnum.exceptions import ValidationError as InvalidNumber
+from stdnum.gb import vat as gb_vat
 
 from trytond.model import Workflow, ModelSQL, ModelView, fields
 from trytond.pool import Pool
@@ -66,6 +69,30 @@ AMMENDMENT_KEY = [
     ]
 
 _ZERO = Decimal(0)
+VIES_KEYS = {'E', 'S'}
+
+
+def operator_vat_number(number, key, record, report=None):
+    """Return the recipient's VAT number in the format used by the 349."""
+    number = (number or '').strip().upper()
+    prefix = number[:2]
+    try:
+        if prefix == 'GB':
+            # After Brexit, the 349 still accepted GB for goods in the
+            # January 2021 monthly return and the Q1 2021 quarterly return.
+            if report and (report.year < 2021 or (report.year == 2021
+                    and report.period in {'01', '1T'} and key == 'E')):
+                return 'GB' + gb_vat.validate(number)
+        elif prefix == 'XI':
+            if key == 'E' and (not report or report.year >= 2021):
+                return eu_vat.validate(number)
+        elif prefix not in {'ES', 'EU', 'IM', 'GR'}:
+            # Exclude domestic and OSS numbers. Greek VAT numbers use EL.
+            return eu_vat.validate(number)
+    except InvalidNumber:
+        pass
+    raise ValidationError(gettext('aeat_349.msg_operator_vat_required',
+            record=record.rec_name, key=key))
 
 
 def remove_accents(unicode_string):
@@ -458,15 +485,18 @@ class Report(Workflow, ModelSQL, ModelView):
                     line.invoice.currency, amount,
                     line.invoice.company.currency)
         party_name = line.invoice.party.name[:40]
-        party_vat = (line.invoice.party.tax_identifier.code
-            if line.invoice.party.tax_identifier else '')
-
         operation_key = line.aeat349_operation_key.operation_key
+        party_vat = line.invoice.get_aeat349_party_vat(operation_key, report)
         origin_invoice_line = cls.get_origin_invoice_line(
             report, line, used_origin_lines or {})
         origin_operation = None
         if ammendment and origin_invoice_line:
             origin_operation = origin_invoice_line.aeat349_operation or None
+            if (origin_operation and origin_operation.party_vat
+                    and operation_key in {'A-E', 'A-S'}):
+                # Rectify the operator as it appeared on the original report.
+                party_vat = origin_operation.party_vat
+                key = '%s-%s-%s' % (report.id, party_vat, operation_key)
 
         # Control if in the same invoice have 2 keys: operation and ammendment,
         # or have credit note invoices where the date is in the same period as
@@ -543,9 +573,8 @@ class Report(Workflow, ModelSQL, ModelView):
                     ('invoice.invoice_date', '<', end_date)]))
 
         for line in sorted(lines, key=lambda line: line.amount, reverse=True):
-            party_vat = (line.invoice.party.tax_identifier.code
-                if line.invoice.party.tax_identifier else '')
             operation_key = line.aeat349_operation_key.operation_key
+            party_vat = line.invoice.get_aeat349_party_vat(operation_key, self)
             key = '%s-%s-%s' % (self.id, party_vat, operation_key)
 
             if (line.aeat349_operation_key.operation_key in
@@ -762,7 +791,11 @@ class Operation(ModelSQL, ModelView):
 
     def get_record(self):
         record = Record(aeat349.OPERATOR_RECORD)
-        record.party_vat = self.party_vat
+        if self.operation_key in VIES_KEYS:
+            record.party_vat = operator_vat_number(self.party_vat,
+                self.operation_key, self, self.report)
+        else:
+            record.party_vat = self.party_vat
         record.party_name = self.party_name
         record.operation_key = self.operation_key
         record.base = self.base or _ZERO

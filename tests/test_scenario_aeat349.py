@@ -1,7 +1,9 @@
 import datetime
 import unittest
 from decimal import Decimal
+from unittest.mock import patch
 
+from stdnum import get_cc_module
 from proteus import Model
 from proteus.config import get_config
 from trytond.modules.account_es.tests.tools import (create_chart, create_tax,
@@ -13,16 +15,25 @@ from trytond.modules.account_invoice.tests.tools import (
 from trytond.modules.company.tests.tools import create_company, get_company
 from trytond.modules.currency.tests.tools import get_currency
 from trytond.tests.test_tryton import drop_db
-from trytond.tests.tools import activate_modules
+from trytond.modules.aeat_349.tests.tools import activate_aeat349_modules
 
 
 class Test(unittest.TestCase):
 
     def setUp(self):
+        self.vies_patcher = patch.object(
+            get_cc_module('eu', 'vat'), 'check_vies',
+            return_value={
+                'valid': True,
+                'name': 'Test Party',
+                'address': 'Test Address',
+                })
+        self.vies_patcher.start()
         drop_db()
         super().setUp()
 
     def tearDown(self):
+        self.vies_patcher.stop()
         drop_db()
         super().tearDown()
 
@@ -31,7 +42,7 @@ class Test(unittest.TestCase):
         today = datetime.date.today()
 
         # Install aeat_349 module
-        activate_modules(['aeat_349', 'account_es',
+        activate_aeat349_modules(['aeat_349', 'account_es',
                 'account_code_digits'])
 
         # Create company
@@ -52,16 +63,16 @@ class Test(unittest.TestCase):
 
         # Create AEAT 349
         A349Type = Model.get('aeat.349.type')
-        operation_key_e, = A349Type.find([('operation_key', '=', 'E')])
-        operation_key_a, = A349Type.find([('operation_key', '=', 'A')])
+        operation_key_t, = A349Type.find([('operation_key', '=', 'T')])
+        operation_key_i, = A349Type.find([('operation_key', '=', 'I')])
 
         # Create tax
         Tax = Model.get('account.tax')
         tax = create_tax(Decimal('.10'))
-        tax.aeat349_operation_keys.append(operation_key_e)
-        tax.aeat349_operation_keys.append(operation_key_a)
-        tax.aeat349_default_out_operation_key = operation_key_e
-        tax.aeat349_default_in_operation_key = operation_key_a
+        tax.aeat349_operation_keys.append(operation_key_t)
+        tax.aeat349_operation_keys.append(operation_key_i)
+        tax.aeat349_default_out_operation_key = operation_key_t
+        tax.aeat349_default_in_operation_key = operation_key_i
         tax.save()
         invoice_base_code = create_tax_code(tax, 'base', 'invoice')
         invoice_base_code.save()
@@ -75,7 +86,7 @@ class Test(unittest.TestCase):
         # Create party
         Party = Model.get('party.party')
         party = Party(name='Party')
-        party.identifiers.new(type='eu_vat', code='ES00000000T')
+        party.identifiers.new(type='eu_vat', code='BE0897290877')
         party.save()
 
         # Create account category
