@@ -931,3 +931,243 @@ msgstr "Cancel·la"
 msgctxt "wizard_button:aeat.349.reasign.records,start,reasign:"
 msgid "Reasign"
 msgstr "Reassigna"
+
+msgctxt "field:aeat.349.record,base:"
+msgid "Base Operation Amount"
+msgstr "Import base operacions"
+
+msgctxt "field:aeat.349.record,company:"
+msgid "Company"
+msgstr "Empresa"
+
+msgctxt "field:aeat.349.record,fiscalyear:"
+msgid "Fiscal Year"
+msgstr "Exercici fiscal"
+
+msgctxt "field:aeat.349.record,invoice:"
+msgid "Invoice"
+msgstr "Factura"
+
+msgctxt "field:aeat.349.record,operation:"
+msgid "Operation"
+msgstr "Operació"
+
+msgctxt "field:aeat.349.record,operation_key:"
+msgid "Operation key"
+msgstr "Clau d'operació"
+
+msgctxt "field:aeat.349.record,party_name:"
+msgid "Party Name"
+msgstr "Nom del tercer"
+
+msgctxt "field:aeat.349.record,party_vat:"
+msgid "VAT"
+msgstr "CIF/NIF"
+
+msgctxt "field:aeat.349.record,year:"
+msgid "Year"
+msgstr "Any"
+
+msgctxt "field:aeat.349.report,fiscalyear:"
+msgid "Fiscal Year"
+msgstr "Exercici fiscal"
+
+msgctxt "field:aeat.349.report,fiscalyear_code:"
+msgid "Fiscal Year Code"
+msgstr "Codi de l'exercici fiscal"
+
+msgctxt "field:aeat.349.report.ammendment,origins:"
+msgid "Origins"
+msgstr "Orígens"
+
+msgctxt "field:aeat.349.report.ammendment,records:"
+msgid "AEAT 349 Records"
+msgstr "Registres del model 349 de l'AEAT"
+
+msgctxt "field:aeat.349.report.operation,origins:"
+msgid "Origins"
+msgstr "Orígens"
+
+msgctxt "field:aeat.349.report.operation,records:"
+msgid "AEAT 349 Records"
+msgstr "Registres del model 349 de l'AEAT"
+
+msgctxt "field:aeat.349.report.origin,ammendment:"
+msgid "349 Ammendment"
+msgstr "Rectificació 349"
+
+msgctxt "field:aeat.349.report.origin,operation:"
+msgid "349 Operation"
+msgstr "Operació 349"
+
+msgctxt "field:aeat.349.report.origin,resource:"
+msgid "Resource"
+msgstr "Recurs"
+
+msgctxt "field:stock.configuration,aeat349_default_in_operation_key:"
+msgid "Default In Operation Key"
+msgstr "Clau d'operació per defecte (factures de proveïdor)"
+
+msgctxt "field:stock.configuration,aeat349_default_out_operation_key:"
+msgid "Default Out Operation Key"
+msgstr "Clau d'operació per defecte (factures de client)"
+
+msgctxt "field:stock.configuration.aeat349,aeat349_default_in_operation_key:"
+msgid "Default In Operation Key"
+msgstr "Clau d'operació per defecte (factures de proveïdor)"
+
+msgctxt "field:stock.configuration.aeat349,aeat349_default_out_operation_key:"
+msgid "Default Out Operation Key"
+msgstr "Clau d'operació per defecte (factures de client)"
+
+msgctxt "field:stock.configuration.aeat349,company:"
+msgid "Company"
+msgstr "Empresa"
+
+msgctxt "field:stock.move,aeat349_ammendment:"
+msgid "349 Ammendment"
+msgstr "Rectificació 349"
+
+msgctxt "field:stock.move,aeat349_operation:"
+msgid "349 Operation"
+msgstr "Operació 349"
+
+msgctxt "field:stock.move,aeat349_operation_key:"
+msgid "AEAT 349 Operation Key"
+msgstr "Clau d'operació AEAT 349"
+
+msgctxt "model:account.tax.template,string:"
+msgid "Account Tax Template"
+msgstr "Plantilla d'impost comptable"
+
+msgctxt "model:aeat.349.reasign.records.end,string:"
+msgid "Aeat 349 Reasign Records End"
+msgstr "Final de la reassignació de registres del model 349"
+
+msgctxt "model:aeat.349.reasign.records.start,string:"
+msgid "Aeat 349 Reasign Records Start"
+msgstr "Inici de la reassignació de registres del model 349"
+
+msgctxt "model:aeat.349.record,name:"
+msgid "AEAT 349 Record"
+msgstr "Registre del model 349 de l'AEAT"
+
+msgctxt "model:aeat.349.report,string:"
+msgid "Aeat 349 Report"
+msgstr "Informe AEAT 349"
+
+msgctxt "model:aeat.349.report.ammendment,string:"
+msgid "Aeat 349 Report Ammendment"
+msgstr "Rectificació AEAT 349"
+
+msgctxt "model:aeat.349.report.operation,string:"
+msgid "Aeat 349 Report Operation"
+msgstr "Operació AEAT 349"
+
+msgctxt "model:aeat.349.report.origin,name:"
+msgid "AEAT 349 Operation/Ammendment Origin"
+msgstr "Origen de l'operació o rectificació del model 349"
+
+msgctxt "model:aeat.349.report.origin,string:"
+msgid "Aeat 349 Report Origin"
+msgstr "Origen del model 349 de l'AEAT"
+
+msgctxt "model:aeat.349.type,string:"
+msgid "Aeat 349 Type"
+msgstr "Tipus AEAT 349"
+
+msgctxt "model:aeat.349.type-account.tax,string:"
+msgid "Aeat 349 Type - Account Tax"
+msgstr "Relació impost-Tipus AEAT 349"
+
+msgctxt "model:aeat.349.type-account.tax.template,string:"
+msgid "Aeat 349 Type - Account Tax Template"
+msgstr "Relació plantilla d'impost-Tipus AEAT 349"
+
+msgctxt "model:ir.action,name:act_aeat_349_reasign_move"
+msgid "Reasign AEAT 349 Move Records"
+msgstr "Reassigna els registres de moviments del model 349"
+
+msgctxt "model:stock.configuration.aeat349,name:"
+msgid "Stock Configuration AEAT 349"
+msgstr "Configuració d'estoc del model 349 de l'AEAT"
+
+msgctxt "model:stock.configuration.aeat349,string:"
+msgid "Stock Configuration Aeat349"
+msgstr "Configuració d'estoc del model 349 de l'AEAT"
+
+msgctxt "selection:aeat.349.record,operation_key:"
+msgid "A - Intra-Community acquisition"
+msgstr "A - Adquisicions intracomunitàries subjectes"
+
+msgctxt "selection:aeat.349.record,operation_key:"
+msgid "C - Substitutions of the employer or professional consignee"
+msgstr "C - Substitucions de l'empresari o del consignatari professional"
+
+msgctxt "selection:aeat.349.record,operation_key:"
+msgid "D - Return of goods sended previously from TAI"
+msgstr "D - Devolució de mercaderies enviades prèviament des del TAI."
+
+msgctxt "selection:aeat.349.record,operation_key:"
+msgid "E - Intra-Community supplies"
+msgstr "E - Entregues intracomunitàries exemptes"
+
+msgctxt "selection:aeat.349.record,operation_key:"
+msgid ""
+"H - Intra-Community supplies without taxes delivered by legal representative"
+msgstr ""
+"H - Entregues intracomunitàries de béns posteriors a una importació exempta "
+"enviades per un representant legal"
+
+msgctxt "selection:aeat.349.record,operation_key:"
+msgid "I - Intra-Community services acquisitions by legal representative"
+msgstr "I - Adquisicions de serveis intracomunitaris per representat legal"
+
+msgctxt "selection:aeat.349.record,operation_key:"
+msgid "M - Intra-Community supplies without taxes"
+msgstr ""
+"M - Entregues intracomunitàries de béns posteriors a una importació exempta"
+
+msgctxt "selection:aeat.349.record,operation_key:"
+msgid "R - Consignment sales agreements transfer"
+msgstr "R - Transferència d'acords de vendes de consignació"
+
+msgctxt "selection:aeat.349.record,operation_key:"
+msgid "S - Intra-Community services"
+msgstr "S - Prestacions intracomunitàries de serveis"
+
+msgctxt "selection:aeat.349.record,operation_key:"
+msgid "T - Triangular operations"
+msgstr "T - Operacions triangulars"
+
+msgctxt "view:stock.configuration:"
+msgid "AEAT 349"
+msgstr "AEAT 349"
+
+msgctxt "view:stock.move:"
+msgid "AEAT 349"
+msgstr "AEAT 349"
+
+msgctxt "wizard_button:aeat.349.reasign.move.records,done,end:"
+msgid "Ok"
+msgstr "D'acord"
+
+msgctxt "wizard_button:aeat.349.reasign.move.records,start,end:"
+msgid "Cancel"
+msgstr "Cancel·la"
+
+msgctxt "wizard_button:aeat.349.reasign.move.records,start,reasign:"
+msgid "Reasign"
+msgstr "Reassigna"
+
+msgctxt "wizard_button:aeat.349.recalculate.records,done,end:"
+msgid "Ok"
+msgstr "D'acord"
+
+msgctxt "wizard_button:aeat.349.recalculate.records,start,calculate:"
+msgid "Calculate"
+msgstr "Calcula"
+
+msgctxt "wizard_button:aeat.349.recalculate.records,start,end:"
+msgid "Cancel"
+msgstr "Cancel·la"
