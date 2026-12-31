@@ -89,7 +89,12 @@ class VIESScenarioTestCase(unittest.TestCase):
                         check_vies.reset_mock(side_effect=True)
                         check_vies.return_value = {'valid': True}
 
-                    invoice.click(button)
+                    try:
+                        invoice.click(button)
+                    except VIESUnavailable as exc:
+                        if not TEST_NETWORK:
+                            raise
+                        self.skipTest(str(exc))
                     # Proteus may retry posting to acquire accounting locks.
                     check_vies.assert_called()
                     for lookup in check_vies.call_args_list:
